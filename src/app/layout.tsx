@@ -19,10 +19,10 @@ const uiMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://koretori-live.vercel.app"),
+  metadataBase: new URL("https://whatnot-mvp.vercel.app"),
   title: {
-    default: "コレトリライブ",
-    template: "%s | コレトリライブ",
+    default: "紡ぎリンク",
+    template: "%s | 紡ぎリンク",
   },
   description: "トレーディングカードのライブ販売、出品運営、取引対応を一つの画面で管理できます。",
 };

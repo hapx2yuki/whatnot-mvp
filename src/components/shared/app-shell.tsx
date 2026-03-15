@@ -13,8 +13,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="sticky top-0 z-[var(--z-header)] flex h-16 items-center gap-3 border-b border-border/70 bg-background/90 px-4 backdrop-blur xl:px-8">
           <SidebarTrigger />
           <div>
-            <p className="text-sm font-medium">出品運営とライブ管理</p>
-            <p className="text-xs text-muted-foreground">本日の主要指標と次アクションを確認できます。</p>
+            <p className="text-sm font-medium">ライブ販売と信頼対応</p>
+            <p className="text-xs text-muted-foreground">
+              今夜の配信準備、取引状況、次の一手をまとめて確認できます。
+            </p>
           </div>
         </div>
         <main className="transition-all duration-200">

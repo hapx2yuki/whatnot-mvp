@@ -73,7 +73,7 @@ export function AppSidebar() {
           </Avatar>
           <div className="min-w-0">
             <div className="truncate text-sm font-medium">カード蔵 東京店</div>
-            <div className="truncate text-xs text-sidebar-foreground/70">運営責任者</div>
+            <div className="truncate text-xs text-sidebar-foreground/70">出品運営オーナー</div>
           </div>
         </div>
       </SidebarFooter>

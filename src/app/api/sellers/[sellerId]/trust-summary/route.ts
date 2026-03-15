@@ -8,7 +8,7 @@ export async function GET(
   const { sellerId } = await params;
   const summary = getTrustSummary(sellerId);
   if (!summary) {
-    return errorResponse("seller_not_found", "trust 情報が見つかりません。", 404);
+    return errorResponse("seller_not_found", "信頼情報が見つかりません。", 404);
   }
 
   return ok(summary);

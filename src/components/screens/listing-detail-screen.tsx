@@ -278,7 +278,7 @@ export function ListingDetailScreen({ listingId }: { listingId: string }) {
             <CardContent className="space-y-4">
               <HoverCard>
                 <HoverCardTrigger render={<Button variant="outline" className="w-full justify-between" />}>
-                  seller の信頼条件を見る
+                  出品者の信頼条件を見る
                 </HoverCardTrigger>
                 <HoverCardContent className="w-80">
                   <div className="space-y-2 text-sm">

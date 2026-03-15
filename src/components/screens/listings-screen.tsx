@@ -145,7 +145,7 @@ export function ListingsScreen() {
       await fetchJson<ApiSingleResponse<{ deleted: boolean }>>(`/api/listings/${deleteTarget.id}`, {
         method: "DELETE",
       });
-      toast.success("出品情報を保存しました。");
+      toast.success("出品を削除しました。");
       setDeleteTarget(null);
       setSelectedIds((current) => current.filter((item) => item !== deleteTarget.id));
       void refetch();
@@ -166,7 +166,7 @@ export function ListingsScreen() {
       );
       setAssignOpen(false);
       setSelectedIds([]);
-      toast.success("ライブ予約を保存しました。");
+      toast.success("ライブへ割り当てました。");
       void refetch();
     } catch (assignError) {
       toast.error(assignError instanceof Error ? assignError.message : "ライブ割り当てに失敗しました。");

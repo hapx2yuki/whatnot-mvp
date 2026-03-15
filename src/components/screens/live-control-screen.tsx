@@ -104,7 +104,7 @@ export function LiveControlScreen() {
         body: JSON.stringify(values),
       });
       setModeDialogOpen(false);
-      toast.success("ライブ予約を保存しました。");
+      toast.success("配信設定を更新しました。");
       void controlRequest.refetch();
     } catch (modeError) {
       toast.error(modeError instanceof Error ? modeError.message : "配信設定に失敗しました。");
@@ -132,7 +132,7 @@ export function LiveControlScreen() {
         body: JSON.stringify(values),
       });
       bidForm.reset({ bidderName: "運営チーム", amountYen: values.amountYen + 1000 });
-      toast.success("ライブ予約を保存しました。");
+      toast.success("価格候補を登録しました。");
       void bidsRequest.refetch();
     } catch (bidError) {
       toast.error(bidError instanceof Error ? bidError.message : "入札登録に失敗しました。");
@@ -189,7 +189,7 @@ export function LiveControlScreen() {
 
       <Alert className="rounded-3xl border-amber-300 bg-amber-50 text-amber-900">
         <AlertTitle>本日中に発送が必要です</AlertTitle>
-        <AlertDescription>高額取引の buyer へは、終了直後に追跡番号の見込みを案内してください。</AlertDescription>
+        <AlertDescription>高額取引の購入者へは、終了直後に追跡番号の見込みを案内してください。</AlertDescription>
       </Alert>
 
       <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr_0.9fr]">
@@ -264,7 +264,7 @@ export function LiveControlScreen() {
                       <FormItem>
                         <FormLabel>返信内容</FormLabel>
                         <FormControl>
-                          <Input {...field} placeholder="buyer へ伝える内容を入力" />
+                          <Input {...field} placeholder="購入者へ伝える内容を入力" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

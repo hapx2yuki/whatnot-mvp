@@ -1,7 +1,7 @@
 "use client";
 
-import { startTransition, useDeferredValue, useMemo, useState } from "react";
-import { Search, Truck } from "lucide-react";
+import { startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { CircleAlert, Clock3, PackageCheck, Search, ShieldCheck, Truck } from "lucide-react";
 import { toast } from "sonner";
 
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
@@ -17,6 +17,7 @@ import { formatDateTime, formatYen } from "@/lib/format";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useDebounce } from "@/hooks/use-debounce";
 import type { ApiListResponse, ApiSingleResponse } from "@/lib/types";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -37,6 +38,42 @@ interface TransactionRow {
   shipmentStatus: string;
 }
 
+const TRACKING_NUMBER_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9-]{8,}$/;
+
+function buildTrackingDraft(transaction: TransactionRow | null) {
+  if (!transaction) {
+    return "JP-9901-4400";
+  }
+
+  const suffix = transaction.id.split("-").at(-1)?.padStart(4, "0") ?? "4400";
+  return `JP-${suffix}-4400`;
+}
+
+function getShippingPlan(transaction: TransactionRow | null) {
+  if (!transaction) {
+    return {
+      leadTime: "追跡番号登録後、24時間以内に発送工程へ進みます。",
+      coverage: "標準補償で配送し、発送記録を保存します。",
+      nextAction: "登録後に購入者へ配送予定と追跡番号を通知します。",
+    };
+  }
+
+  const isHighValue = transaction.amountYen >= 50000;
+  const isInquiryOpen = transaction.status === "問い合わせ対応中" || transaction.priority === "高";
+
+  return {
+    leadTime: isHighValue
+      ? "本日中に追跡番号を共有し、24時間以内に補償付き便へ引き渡します。"
+      : "追跡番号共有後、24時間以内に集荷依頼を行います。",
+    coverage: isHighValue
+      ? "高額商品のため、補償付き配送と受取確認を必須にします。"
+      : "標準配送ですが、梱包写真と発送控えを保存して差異に備えます。",
+    nextAction: isInquiryOpen
+      ? "発送通知とあわせて問い合わせ回答を再送し、到着予定を明記します。"
+      : "購入者へ発送予定日と追跡番号を通知し、到着確認の導線を案内します。",
+  };
+}
+
 export function TransactionsScreen() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
@@ -44,9 +81,16 @@ export function TransactionsScreen() {
   const [selectedTransaction, setSelectedTransaction] = useState<TransactionRow | null>(null);
   const [shippingDialog, setShippingDialog] = useState(false);
   const [trackingNumber, setTrackingNumber] = useState("JP-9901-4400");
+  const [shippingError, setShippingError] = useState("");
+  const [shippingSuccessMessage, setShippingSuccessMessage] = useState("");
+  const [isSubmittingShipment, setIsSubmittingShipment] = useState(false);
 
   const deferredSearch = useDeferredValue(search);
   const debouncedSearch = useDebounce(deferredSearch, DEBOUNCE_MS);
+  const shippingPlan = useMemo(
+    () => getShippingPlan(selectedTransaction),
+    [selectedTransaction]
+  );
 
   const query = new URLSearchParams({
     page: String(page),
@@ -115,27 +159,78 @@ export function TransactionsScreen() {
     []
   );
 
-  async function markShipped() {
+  useEffect(() => {
     if (!selectedTransaction) {
       return;
     }
 
+    if (!shippingDialog) {
+      setTrackingNumber(buildTrackingDraft(selectedTransaction));
+      setShippingError("");
+      setShippingSuccessMessage("");
+      setIsSubmittingShipment(false);
+    }
+  }, [selectedTransaction, shippingDialog]);
+
+  function openShippingDialog() {
+    if (!selectedTransaction) {
+      return;
+    }
+
+    setTrackingNumber(buildTrackingDraft(selectedTransaction));
+    setShippingError("");
+    setShippingSuccessMessage("");
+    setIsSubmittingShipment(false);
+    setShippingDialog(true);
+  }
+
+  async function markShipped() {
+    if (!selectedTransaction || isSubmittingShipment) {
+      return;
+    }
+
+    const normalizedTracking = trackingNumber.trim().toUpperCase();
+
+    if (!normalizedTracking) {
+      setShippingError("追跡番号を入力してください。発送通知を送る前に配送控えの番号が必要です。");
+      return;
+    }
+
+    if (!TRACKING_NUMBER_PATTERN.test(normalizedTracking)) {
+      setShippingError("追跡番号は英字と数字を含む8文字以上で入力してください。例: JP-9901-4400");
+      return;
+    }
+
     try {
+      setIsSubmittingShipment(true);
+      setShippingError("");
       await fetchJson<ApiSingleResponse<{ updated: boolean }>>(
         `/api/transactions/${selectedTransaction.id}/shipments`,
         {
           method: "PUT",
           body: JSON.stringify({
             shipmentStatus: "発送済み",
-            shipmentTrackingNumber: trackingNumber,
+            shipmentTrackingNumber: normalizedTracking,
           }),
         }
       );
-      setShippingDialog(false);
+      setTrackingNumber(normalizedTracking);
+      setShippingSuccessMessage(
+        `追跡番号 ${normalizedTracking} を登録しました。購入者への通知と到着予定の共有をこのまま進められます。`
+      );
       toast.success("発送完了を登録しました。");
       void refetch();
+      window.setTimeout(() => {
+        setShippingDialog(false);
+        setShippingSuccessMessage("");
+      }, 900);
     } catch (shipmentError) {
-      toast.error(shipmentError instanceof Error ? shipmentError.message : "発送登録に失敗しました。");
+      const errorMessage =
+        shipmentError instanceof Error ? shipmentError.message : "発送登録に失敗しました。";
+      setShippingError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setIsSubmittingShipment(false);
     }
   }
 
@@ -194,7 +289,7 @@ export function TransactionsScreen() {
                   setPage(1);
                 });
               }}
-              placeholder="buyer 名、商品名、取引IDを検索"
+              placeholder="購入者名、商品名、取引IDを検索"
             />
           </div>
         </div>
@@ -252,7 +347,7 @@ export function TransactionsScreen() {
               </div>
               <div className="space-y-3 rounded-3xl border border-border bg-background/80 p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">buyer</span>
+                  <span className="text-sm text-muted-foreground">購入者</span>
                   <span className="font-medium">{selectedTransaction.buyerName}</span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -265,7 +360,7 @@ export function TransactionsScreen() {
                 </div>
               </div>
               <div className="flex gap-2">
-                <Button className="flex-1" onClick={() => setShippingDialog(true)}>
+                <Button className="flex-1" onClick={openShippingDialog}>
                   発送完了を登録
                 </Button>
                 <Button
@@ -282,17 +377,123 @@ export function TransactionsScreen() {
       </Sheet>
 
       <Dialog open={shippingDialog} onOpenChange={setShippingDialog}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>発送完了を登録する</DialogTitle>
-            <DialogDescription>追跡番号を入力して buyer に通知します。</DialogDescription>
+            <DialogDescription>
+              追跡番号を登録する前に、配送見込み、補償条件、通知内容を確認できます。
+            </DialogDescription>
           </DialogHeader>
-          <Input value={trackingNumber} onChange={(event) => setTrackingNumber(event.target.value)} />
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Card size="sm" className="border border-border/80 bg-muted/30 py-0">
+                <CardContent className="space-y-1 px-4 py-4">
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <Clock3 className="size-4 text-primary" />
+                    配送見込み
+                  </div>
+                  <p className="text-sm text-muted-foreground">{shippingPlan.leadTime}</p>
+                </CardContent>
+              </Card>
+              <Card size="sm" className="border border-border/80 bg-muted/30 py-0">
+                <CardContent className="space-y-1 px-4 py-4">
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <ShieldCheck className="size-4 text-primary" />
+                    補償と記録
+                  </div>
+                  <p className="text-sm text-muted-foreground">{shippingPlan.coverage}</p>
+                </CardContent>
+              </Card>
+              <Card size="sm" className="border border-border/80 bg-muted/30 py-0">
+                <CardContent className="space-y-1 px-4 py-4">
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <PackageCheck className="size-4 text-primary" />
+                    次アクション
+                  </div>
+                  <p className="text-sm text-muted-foreground">{shippingPlan.nextAction}</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="rounded-3xl border border-border bg-background/80 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-medium">{selectedTransaction?.listingTitle}</p>
+                  <p className="text-sm text-muted-foreground">{selectedTransaction?.buyerName} 宛て</p>
+                </div>
+                <StatusBadge label={selectedTransaction?.shipmentStatus ?? "発送準備"} />
+              </div>
+              <div className="mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+                <p>発送期限: {selectedTransaction ? formatDateTime(selectedTransaction.dueAt) : "未設定"}</p>
+                <p>配送通知: 追跡番号と到着見込みをあわせて送信</p>
+              </div>
+            </div>
+
+            {shippingError ? (
+              <Alert variant="destructive">
+                <CircleAlert className="size-4" />
+                <AlertTitle>発送登録を完了できません</AlertTitle>
+                <AlertDescription>{shippingError}</AlertDescription>
+              </Alert>
+            ) : null}
+
+            {shippingSuccessMessage ? (
+              <Alert>
+                <PackageCheck className="size-4" />
+                <AlertTitle>発送登録を受け付けました</AlertTitle>
+                <AlertDescription>{shippingSuccessMessage}</AlertDescription>
+              </Alert>
+            ) : null}
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="tracking-number">
+                追跡番号
+              </label>
+              <Input
+                id="tracking-number"
+                value={trackingNumber}
+                onChange={(event) => {
+                  setTrackingNumber(event.target.value);
+                  if (shippingError) {
+                    setShippingError("");
+                  }
+                }}
+                disabled={isSubmittingShipment || Boolean(shippingSuccessMessage)}
+                aria-invalid={shippingError ? "true" : "false"}
+                placeholder="例: JP-9901-4400"
+              />
+              <p className="text-xs text-muted-foreground">
+                英字と数字を含む追跡番号を入力すると、購入者向け通知にそのまま反映されます。
+              </p>
+            </div>
+
+            <div className="rounded-3xl border border-dashed border-border p-4">
+              <p className="text-sm font-medium">発送前の確認</p>
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                <li>状態説明で案内した傷や付属品が、梱包前の写真と一致しているか確認する。</li>
+                <li>補償条件と配送会社の選択が、高額取引の運用ルールと矛盾していないか見る。</li>
+                <li>問い合わせ対応中の取引は、発送通知と一緒に回答内容も再送する。</li>
+              </ul>
+            </div>
+          </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShippingDialog(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setShippingDialog(false)}
+              disabled={isSubmittingShipment}
+            >
               キャンセル
             </Button>
-            <Button onClick={() => void markShipped()}>発送完了を登録</Button>
+            <Button
+              onClick={() => void markShipped()}
+              disabled={isSubmittingShipment || Boolean(shippingSuccessMessage)}
+            >
+              {shippingSuccessMessage
+                ? "登録完了"
+                : isSubmittingShipment
+                  ? "発送情報を登録中..."
+                  : "発送完了を登録"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

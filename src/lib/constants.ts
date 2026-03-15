@@ -1,10 +1,10 @@
-export const APP_NAME = "コレトリライブ";
+export const APP_NAME = "紡ぎリンク";
 export const DEMO_BANNER_TEXT = "デモ版です - 実際のデータではありません";
 export const DEBOUNCE_MS = 200;
 export const DEFAULT_PAGE_SIZE = 10;
 export const PAGE_SIZE_OPTIONS = [10, 20, 24, 48, 50] as const;
 export const APP_DESCRIPTION =
-  "日本のトレーディングカード向けに、ライブ販売、在庫管理、取引対応をまとめて運営できる管理アプリです。";
+  "日本のコレクタブル向けに、ライブ販売、出品準備、取引対応をまとめて進められる運営アプリです。";
 
 export const SELLER_NAVIGATION = [
   { href: "/", label: "ダッシュボード" },

@@ -165,7 +165,7 @@ export function LiveListScreen() {
         method: "POST",
         body: JSON.stringify({ notify: true }),
       });
-      toast.success("ライブ予約を保存しました。");
+      toast.success("通知予約を保存しました。");
       void refetch();
     } catch (reserveError) {
       toast.error(reserveError instanceof Error ? reserveError.message : "予約に失敗しました。");
@@ -192,7 +192,7 @@ export function LiveListScreen() {
       <EmptyState
         icon={Radio}
         title="条件に合うライブがありません"
-        description="フォロー中 seller の予定を確認し、通知予約を作成しましょう。"
+        description="フォロー中の出品者予定を確認し、通知予約を作成しましょう。"
         cta="フォロー中を確認する"
         onAction={() => router.push("/account")}
       />
@@ -215,7 +215,7 @@ export function LiveListScreen() {
               setPage(1);
             });
           }}
-          placeholder="配信タイトル、seller 名、カード名を検索"
+          placeholder="配信タイトル、出品者名、カード名を検索"
           className="h-11 flex-1"
         />
         <div className="hidden gap-3 md:flex">{filterControls}</div>

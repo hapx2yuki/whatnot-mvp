@@ -118,7 +118,7 @@ export function getDashboardOverview(): DashboardOverview {
       { id: "conversion", label: "ライブ視聴から購入への転換率", value: "15.8%", deltaLabel: "前週比 +1.3pt", helper: "視聴予約導線が改善しています" },
       { id: "shipment", label: "平均発送開始時間", value: "18時間", deltaLabel: "前週比 -2時間", helper: "梱包テンプレートが安定しています" },
       { id: "appraisal", label: "鑑定オプション利用率", value: "34%", deltaLabel: "前週比 +4pt", helper: "高額帯で利用が伸びています" },
-      { id: "repeat", label: "repeat buyer 比率", value: "46%", deltaLabel: "前週比 +3pt", helper: "フォロー導線の再訪が増えています" },
+      { id: "repeat", label: "リピート購入者比率", value: "46%", deltaLabel: "前週比 +3pt", helper: "フォロー導線の再訪が増えています" },
     ],
     lineChart: store.dashboardSeries,
     categoryChart,
@@ -140,7 +140,7 @@ export function buildMarketContext(listingId: string): MarketContext | undefined
       { label: "5日前", amountYen: listing.priceYen + 1200 },
       { label: "7日前", amountYen: listing.priceYen - 600 },
     ],
-    note: "状態説明と配送条件を明示した seller の成約価格を基準にしています。",
+    note: "状態説明と配送条件を明示した出品者の成約価格を基準にしています。",
   };
 }
 

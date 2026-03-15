@@ -126,16 +126,27 @@ export function ListingEditorScreen({ listingId }: { listingId?: string }) {
 
   if (!showTemplateForm) {
     return (
-      <EmptyState
-        icon={ClipboardPen}
-        title="まだ入力が始まっていません"
-        description="テンプレートに沿って状態、価格、配送条件を入力してください。"
-        cta="テンプレートを読み込む"
-        onAction={() => {
-          form.reset(templateValues);
-          setShowTemplateForm(true);
-        }}
-      />
+      <div className="space-y-6">
+        <PageHeader
+          title={title}
+          description="商品名、状態説明、価格、配送条件を揃えて公開できます。"
+          actions={
+            <Button variant="outline" onClick={() => router.push("/listings")}>
+              出品一覧へ戻る
+            </Button>
+          }
+        />
+        <EmptyState
+          icon={ClipboardPen}
+          title="まだ入力が始まっていません"
+          description="テンプレートに沿って状態、価格、配送条件を入力してください。"
+          cta="テンプレートを読み込む"
+          onAction={() => {
+            form.reset(templateValues);
+            setShowTemplateForm(true);
+          }}
+        />
+      </div>
     );
   }
 
@@ -155,7 +166,7 @@ export function ListingEditorScreen({ listingId }: { listingId?: string }) {
         <Card className="hover:shadow-md transition-shadow duration-150">
           <CardHeader>
             <CardTitle>出品フォーム</CardTitle>
-            <CardDescription>必須項目を埋めると buyer 向けの表示品質を確認できます。</CardDescription>
+            <CardDescription>必須項目を埋めると購入者向けの表示品質を確認できます。</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -357,7 +368,7 @@ export function ListingEditorScreen({ listingId }: { listingId?: string }) {
                         <FormLabel>鑑定オプション</FormLabel>
                         <div className="flex items-start gap-3">
                           <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
-                          <div className="text-sm text-muted-foreground">高額帯では利用可能にして buyer の不安を減らします。</div>
+                          <div className="text-sm text-muted-foreground">高額帯では利用可能にして購入者の不安を減らします。</div>
                         </div>
                       </FormItem>
                     )}
@@ -368,7 +379,7 @@ export function ListingEditorScreen({ listingId }: { listingId?: string }) {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>buyer 向け説明 *</FormLabel>
+                      <FormLabel>購入者向け説明 *</FormLabel>
                       <FormControl>
                         <Textarea {...field} className="min-h-28" />
                       </FormControl>
@@ -396,7 +407,7 @@ export function ListingEditorScreen({ listingId }: { listingId?: string }) {
                     variant="outline"
                     onClick={() => {
                       form.reset(templateValues);
-                      toast.success("ライブ予約を保存しました。");
+                      toast.success("テンプレートを再適用しました。");
                     }}
                   >
                     テンプレートを再適用
@@ -411,7 +422,7 @@ export function ListingEditorScreen({ listingId }: { listingId?: string }) {
           <Card className="hover:shadow-md transition-shadow duration-150">
             <CardHeader>
               <CardTitle>公開プレビュー</CardTitle>
-              <CardDescription>buyer 向けにどの情報が見えるかを確認できます。</CardDescription>
+              <CardDescription>購入者向けにどの情報が見えるかを確認できます。</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <ListingArt category={values.category} label={values.title} className="h-56" />
@@ -449,7 +460,7 @@ export function ListingEditorScreen({ listingId }: { listingId?: string }) {
           <AlertDialogHeader>
             <AlertDialogTitle>公開内容を確認する</AlertDialogTitle>
             <AlertDialogDescription>
-              buyer に表示される価格、状態説明、配送条件を確認してから保存します。
+              購入者に表示される価格、状態説明、配送条件を確認してから保存します。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-3 rounded-3xl border border-border bg-muted/30 p-4 text-sm">

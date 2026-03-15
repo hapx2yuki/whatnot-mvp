@@ -68,7 +68,7 @@ export function AccountScreen() {
         method: "PUT",
         body: JSON.stringify(values),
       });
-      toast.success("出品情報を保存しました。");
+      toast.success("プロフィールを保存しました。");
       void profileRequest.refetch();
     } catch (saveError) {
       toast.error(saveError instanceof Error ? saveError.message : "プロフィールの保存に失敗しました。");
@@ -81,7 +81,7 @@ export function AccountScreen() {
         method: "POST",
         body: JSON.stringify(values),
       });
-      toast.success("ライブ予約を保存しました。");
+      toast.success("アバターを更新しました。");
       void profileRequest.refetch();
     } catch (avatarError) {
       toast.error(avatarError instanceof Error ? avatarError.message : "アバター更新に失敗しました。");
@@ -119,7 +119,7 @@ export function AccountScreen() {
         <Card className="hover:shadow-md transition-shadow duration-150">
           <CardHeader>
             <CardTitle>本人確認</CardTitle>
-            <CardDescription>高額取引向けの trust 条件を buyer に伝えるための情報です。</CardDescription>
+            <CardDescription>高額取引向けの信頼条件を購入者へ明確に伝えるための情報です。</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-4 rounded-3xl border border-border bg-muted/30 p-4">
@@ -167,7 +167,7 @@ export function AccountScreen() {
         <Card className="hover:shadow-md transition-shadow duration-150">
           <CardHeader>
             <CardTitle>公開プロフィール</CardTitle>
-            <CardDescription>seller 名、紹介文、連絡先、公開コメントを編集できます。</CardDescription>
+            <CardDescription>出品者名、紹介文、連絡先、公開コメントを編集できます。</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...profileForm}>

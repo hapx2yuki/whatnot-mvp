@@ -8,7 +8,7 @@ export async function GET(
   const { sellerId } = await params;
   const summary = getSellerSummary(sellerId);
   if (!summary) {
-    return errorResponse("seller_not_found", "seller 情報が見つかりません。", 404);
+    return errorResponse("seller_not_found", "出品者情報が見つかりません。", 404);
   }
 
   return ok(summary);

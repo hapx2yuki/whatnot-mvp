@@ -55,7 +55,7 @@ export function SettingsScreen() {
         method: "PUT",
         body: JSON.stringify(values),
       });
-      toast.success("ライブ予約を保存しました。");
+      toast.success("設定を保存しました。");
     } catch (saveError) {
       toast.error(saveError instanceof Error ? saveError.message : "設定の保存に失敗しました。");
     }
@@ -95,7 +95,7 @@ export function SettingsScreen() {
               <Card className="hover:shadow-md transition-shadow duration-150">
                 <CardHeader>
                   <CardTitle>通知設定</CardTitle>
-                  <CardDescription>ライブ開始前と buyer 対応の通知方法を設定します。</CardDescription>
+                  <CardDescription>ライブ開始前と購入者対応の通知方法を設定します。</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   {(["email", "line", "push"] as const).map((fieldName) => (
